@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>/*nesr-loader*/(function(){try{if(!(window.Android||/Electron/.test(navigator.userAgent))||window.__nesrLoaded)return;var v=+localStorage.getItem('mrgreen_code_ver')||0,c=localStorage.getItem('mrgreen_code');if(c&&v>2612071314){window.__nesrLoaded=1;document.write(c.replace(/<!DOCTYPE[^>]*>/i,'')+'<plaintext style="display:none">')}}catch(e){}})()</script>
+<head><script>/*nesr-loader*/(function(){try{if(!(window.Android||/Electron/.test(navigator.userAgent))||window.__nesrLoaded)return;var v=+localStorage.getItem('mrgreen_code_ver')||0,c=localStorage.getItem('mrgreen_code');if(c&&v>2612071316){window.__nesrLoaded=1;document.write(c.replace(/<!DOCTYPE[^>]*>/i,'')+'<plaintext style="display:none">')}}catch(e){}})()</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#2f5d34">
@@ -932,10 +932,10 @@ function items(){
    return `<tr class="click" onclick="itemModal('${i.id}')"><td>${esc(i.code)}</td><td>${esc(i.name)}</td><td>${esc(i.unit)}</td><td>${fm(i.buy)}</td><td>${fm(i.sell)}</td><td class="${s!==null&&s<=(+i.min||0)?'neg':''}">${s===null?'خدمة':fm(s)}</td><td>${s===null?'-':fm(s*i.buy)}</td></tr>`}).join('')};di();
 }
 function itemModal(id){
-  const i=id?item(id):{code:String(Math.max(1000,...db.items.map(x=>+x.code||0))+1),name:'',unit:'كجم',buy:0,sell:0,openQty:0,min:10,service:false};
+  const i=id?item(id):{code:String(Math.max(1000,...db.items.map(x=>+x.code||0))+1),name:'',unit:'قطعة',buy:0,sell:0,openQty:0,min:10,service:false};
   modal(`<h3>${id?'تعديل صنف':'صنف جديد'}</h3>
   <div class="row"><div><label>الكود</label><input id="mc" value="${esc(i.code)}"></div><div><label>اسم الصنف</label><input id="mn" value="${esc(i.name)}"></div></div>
-  <div class="row"><div><label>الوحدة</label><input id="mu" value="${esc(i.unit)}" list="units"><datalist id="units"><option>قطعة</option><option>طقم</option><option>متر</option><option>ماسورة</option><option>كرتونة</option><option>خدمة</option></datalist></div>
+  <div class="row"><div><label>الوحدة</label><select id="mu">${['قطعة','متر','كرتونة'].concat(i.unit&&!['قطعة','متر','كرتونة'].includes(i.unit)?[i.unit]:[]).map(u=>`<option ${u===(i.unit||'قطعة')?'selected':''}>${esc(u)}</option>`).join('')}</select><!--/*p003-units*/--></div>
   <div><label><input type="checkbox" id="ms" style="width:auto" ${i.service?'checked':''}> خدمة (مدشة/عمالة) — ملهاش مخزون</label></div></div>
   <div class="row"><div><label>سعر الشراء</label><input type="number" step="any" id="mb" value="${i.buy}"></div><div><label>سعر البيع</label><input type="number" step="any" id="msl" value="${i.sell}"></div></div>
   <div class="row"><div><label>رصيد أول المدة</label><input type="number" step="any" id="mo" value="${i.openQty}"></div><div><label>حد التنبيه</label><input type="number" step="any" id="mm" value="${i.min}"></div></div>
@@ -1642,7 +1642,7 @@ const _remind0=remind;
 remind=function(id){if(!IN_ART)return _remind0(id);const _o=window.open;window.open=u=>{waBar(u,'رسالة التذكير جاهزة');return null};try{_remind0(id)}finally{window.open=_o}};
 
 /* ===== تحديث تلقائي للنسخة (APK) ===== */
-const NESR_BUILD=2612071314,NESR_RAW='https://raw.githubusercontent.com/sm0902556-sketch/mr-green/main/';
+const NESR_BUILD=2612071316,NESR_RAW='https://raw.githubusercontent.com/sm0902556-sketch/mr-green/main/';
 async function nesrUpd(manual){
   if(!(window.Android||/Electron/.test(navigator.userAgent))){if(manual)toast('التحديث التلقائي في التطبيق (موبايل أو كمبيوتر)');return}
   try{const j=await (await fetch(NESR_RAW+'version.json?t='+Date.now(),{cache:'no-store'})).json();
