@@ -1,0 +1,27 @@
+name: تطبيق التعديلات على البرنامج
+
+# أي تعديل جديد في tools/patches بيتطبق على index.html، ورقم النسخة بيزيد
+# فالتطبيقات المتثبتة بتتحدث لوحدها، وبعدين بيتبني APK وويندوز جداد.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/patches/**', 'tools/apply_patches.py']
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/apply_patches.py
+          git config user.name "M saeed" && git config user.email "sm0902556-sketch@users.noreply.github.com"
+          if ! git diff --quiet; then git commit -am "تحديث البرنامج" && git push && gh workflow run build.yml --ref main; fi
