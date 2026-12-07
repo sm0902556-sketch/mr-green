@@ -1,0 +1,19 @@
+{
+  "name": "nesr-demo",
+  "productName": "إم أر جرين",
+  "version": "1.0.0",
+  "description": "برنامج إم أر جرين للأدوات الصحية  — المبرمج محمد سعيد 01123840671",
+  "author": "M saeed",
+  "main": "main.js",
+  "scripts": { "dist": "electron-builder --win --publish never" },
+  "devDependencies": { "electron": "33.2.1", "electron-builder": "25.1.8" },
+  "build": {
+    "appId": "com.msaeed.mrgreen",
+    "productName": "إم أر جرين",
+    "artifactName": "mr-green-setup.${ext}",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "index.html", "build/icon.png"],
+    "win": { "target": ["nsis"], "icon": "build/icon.ico" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "shortcutName": "إم أر جرين", "language": "1025" }
+  }
+}

@@ -1,0 +1,25 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.msaeed.nesr'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.msaeed.mrgreen'
+        minSdk 24
+        targetSdk 34
+        versionCode 3
+        versionName '1.0'
+    }
+    signingConfigs {
+        release {
+            storeFile file('nesr.p12')
+            storePassword System.getenv('KEYSTORE_PASS')
+            keyAlias 'nesr'
+            keyPassword System.getenv('KEYSTORE_PASS')
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.release }
+    }
+    lint { checkReleaseBuilds false; abortOnError false }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
