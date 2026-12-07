@@ -1,6 +1,6 @@
-name: بناء معرض النسر (APK + ويندوز)
+name: بناء إم أر جرين (APK + ويندوز)
 
-# ريبو مستقل لبرنامج معرض النسر (نسخة تجريبية) — المبرمج محمد سعيد 01123840671
+# ريبو مستقل لبرنامج إم أر جرين (نسخة تجريبية) — المبرمج محمد سعيد 01123840671
 # index.html هو البرنامج. أي تعديل عليه بيوصل للتطبيقات لوحده (التحديث التلقائي)،
 # والـ workflow ده بيبني APK و برنامج ويندوز جداد للتثبيت الأول.
 
@@ -38,16 +38,16 @@ jobs:
       - name: Build APK
         working-directory: android
         run: gradle assembleRelease --no-daemon
-      - run: cp android/app/build/outputs/apk/release/app-release.apk nesr.apk
+      - run: cp android/app/build/outputs/apk/release/app-release.apk mr-green.apk
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: "معرض النسر للأدوات الصحية — نسخة تجريبية"
+          name: "إم أر جرين للأدوات الصحية — نسخة تجريبية"
           body: |
-            📱 الموبايل: nesr.apk
-            💻 الكمبيوتر (ويندوز): nesr-setup.exe
+            📱 الموبايل: mr-green.apk
+            💻 الكمبيوتر (ويندوز): mr-green-setup.exe
             البرنامج بيتحدث لوحده — المبرمج محمد سعيد — واتساب 01123840671
-          files: nesr.apk
+          files: mr-green.apk
           make_latest: true
 
   windows:
@@ -70,6 +70,6 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: "معرض النسر للأدوات الصحية — نسخة تجريبية"
-          files: desktop/dist/nesr-setup.exe
+          name: "إم أر جرين للأدوات الصحية — نسخة تجريبية"
+          files: desktop/dist/mr-green-setup.exe
           make_latest: true
