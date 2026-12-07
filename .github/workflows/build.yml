@@ -1,6 +1,6 @@
 name: بناء إم أر جرين (APK + ويندوز)
 
-# ريبو مستقل لبرنامج إم أر جرين (نسخة تجريبية) — المبرمج محمد سعيد 01123840671
+# ريبو برنامج إم أر جرين للأدوات الصحية — المبرمج محمد سعيد 01123840671
 # index.html هو البرنامج. أي تعديل عليه بيوصل للتطبيقات لوحده (التحديث التلقائي)،
 # والـ workflow ده بيبني APK و برنامج ويندوز جداد للتثبيت الأول.
 
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['index.html', 'android/**', 'desktop/**', 'tools/**']
+    paths: ['index.html', 'android/**', 'desktop/**', 'tools/icon.py']
 
 permissions:
   contents: write
@@ -34,7 +34,7 @@ jobs:
           KP: ${{ secrets.NESR_KEYSTORE_PASS }}
         run: |
           if [ -n "$KS" ]; then echo "$KS" | base64 -d > android/app/nesr.p12; echo "KEYSTORE_PASS=$KP" >> $GITHUB_ENV
-          else keytool -genkeypair -storetype PKCS12 -keystore android/app/nesr.p12 -alias nesr -keyalg RSA -keysize 2048 -validity 10000 -storepass nesr-demo-2026 -keypass nesr-demo-2026 -dname "CN=M saeed, O=Nesr Demo, C=EG"; echo "KEYSTORE_PASS=nesr-demo-2026" >> $GITHUB_ENV; fi
+          else keytool -genkeypair -storetype PKCS12 -keystore android/app/nesr.p12 -alias nesr -keyalg RSA -keysize 2048 -validity 10000 -storepass mrgreen-2026 -keypass mrgreen-2026 -dname "CN=M saeed, O=M R Green, C=EG"; echo "KEYSTORE_PASS=mrgreen-2026" >> $GITHUB_ENV; fi
       - name: Build APK
         working-directory: android
         run: gradle assembleRelease --no-daemon
@@ -42,7 +42,7 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: "إم أر جرين للأدوات الصحية — نسخة تجريبية"
+          name: "إم أر جرين للأدوات الصحية"
           body: |
             📱 الموبايل: mr-green.apk
             💻 الكمبيوتر (ويندوز): mr-green-setup.exe
@@ -70,6 +70,6 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: "إم أر جرين للأدوات الصحية — نسخة تجريبية"
+          name: "إم أر جرين للأدوات الصحية"
           files: desktop/dist/mr-green-setup.exe
           make_latest: true
