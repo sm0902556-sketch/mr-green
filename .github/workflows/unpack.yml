@@ -1,0 +1,24 @@
+name: تجهيز الملفات أول مرة
+
+# بيفك ملف nesr-files.tar.gz اللي اترفع، وبيحط ملفات البرنامج في الريبو، وبعدين بيمسح الملف المضغوط.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['nesr-files.tar.gz']
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack
+        run: |
+          test -f nesr-files.tar.gz || { echo "مفيش ملف"; exit 0; }
+          tar xzf nesr-files.tar.gz && rm nesr-files.tar.gz
+          git config user.name "M saeed" && git config user.email "sm0902556-sketch@users.noreply.github.com"
+          git add -A && git commit -m "ملفات برنامج معرض النسر" && git push
