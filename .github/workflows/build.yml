@@ -1,0 +1,75 @@
+name: بناء معرض النسر (APK + ويندوز)
+
+# ريبو مستقل لبرنامج معرض النسر (نسخة تجريبية) — المبرمج محمد سعيد 01123840671
+# index.html هو البرنامج. أي تعديل عليه بيوصل للتطبيقات لوحده (التحديث التلقائي)،
+# والـ workflow ده بيبني APK و برنامج ويندوز جداد للتثبيت الأول.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['index.html', 'android/**', 'desktop/**', 'tools/**']
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - name: Program + icons
+        run: |
+          A=android/app/src/main
+          mkdir -p $A/assets && cp index.html $A/assets/index.html
+          pip install --quiet pillow
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do mkdir -p $A/res/mipmap-${d%%:*}; python3 tools/icon.py $A/res/mipmap-${d%%:*}/ic_launcher.png ${d##*:}; done
+      - name: Signing key
+        env:
+          KS: ${{ secrets.NESR_KEYSTORE_B64 }}
+          KP: ${{ secrets.NESR_KEYSTORE_PASS }}
+        run: |
+          if [ -n "$KS" ]; then echo "$KS" | base64 -d > android/app/nesr.p12; echo "KEYSTORE_PASS=$KP" >> $GITHUB_ENV
+          else keytool -genkeypair -storetype PKCS12 -keystore android/app/nesr.p12 -alias nesr -keyalg RSA -keysize 2048 -validity 10000 -storepass nesr-demo-2026 -keypass nesr-demo-2026 -dname "CN=M saeed, O=Nesr Demo, C=EG"; echo "KEYSTORE_PASS=nesr-demo-2026" >> $GITHUB_ENV; fi
+      - name: Build APK
+        working-directory: android
+        run: gradle assembleRelease --no-daemon
+      - run: cp android/app/build/outputs/apk/release/app-release.apk nesr.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: "معرض النسر للأدوات الصحية — نسخة تجريبية"
+          body: |
+            📱 الموبايل: nesr.apk
+            💻 الكمبيوتر (ويندوز): nesr-setup.exe
+            البرنامج بيتحدث لوحده — المبرمج محمد سعيد — واتساب 01123840671
+          files: nesr.apk
+          make_latest: true
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Program + icons
+        shell: bash
+        run: |
+          cp index.html desktop/index.html
+          pip install --quiet pillow
+          python tools/icon.py desktop/build/icon.png 512 && python tools/icon.py desktop/build/icon.ico 256
+      - name: Build Windows installer
+        working-directory: desktop
+        run: |
+          npm install --no-audit --no-fund
+          npm run dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: "معرض النسر للأدوات الصحية — نسخة تجريبية"
+          files: desktop/dist/nesr-setup.exe
+          make_latest: true
