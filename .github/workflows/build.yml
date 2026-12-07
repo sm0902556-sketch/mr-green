@@ -56,10 +56,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
       - name: Program + icons
         shell: bash
         run: |
           cp index.html desktop/index.html
+          mkdir -p desktop/build
           pip install --quiet pillow
           python tools/icon.py desktop/build/icon.png 512 && python tools/icon.py desktop/build/icon.ico 256
       - name: Build Windows installer
