@@ -63,6 +63,9 @@ jobs:
       - run: |
           cp android/app/build/outputs/apk/release/app-release.apk mr-green.apk
           echo "{\"code\": $(cat android/version.txt | tr -d '[:space:]')}" > apk-version.json && cat apk-version.json
+      # تاج الإصدارات (latest) يشاور دايماً على آخر نسخة منشورة
+      - name: Move latest tag
+        run: git push -f origin HEAD:refs/tags/latest
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
