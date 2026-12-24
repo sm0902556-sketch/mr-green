@@ -1,0 +1,14 @@
+name: الحفاظ على مفتاح التوقيع
+# GitHub بيمسح الكاش اللي ماحدش استخدمه 7 أيام — ده بيلمسه كل يومين عشان مفتاح التوقيع يفضل ثابت
+on:
+  schedule: [{ cron: '17 3 */2 * *' }]
+  workflow_dispatch:
+jobs:
+  touch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: .signing
+          key: mrgreen-signing-v1
+      - run: ls -la .signing 2>/dev/null | wc -l
