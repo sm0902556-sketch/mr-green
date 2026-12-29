@@ -22,6 +22,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.provider.ContactsContract;
+import android.database.Cursor;
 import android.provider.MediaStore;
 import android.provider.Settings;
 import android.content.pm.PackageInfo;
@@ -204,6 +206,7 @@ public class MainActivity extends Activity {
 
     // ===================== الطابعة الحرارية بالبلوتوث =====================
     static final int BT_REQ = 9;
+    static final int CONTACT_REQ = 10;
     static final UUID SPP = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
     boolean btPerm() {
         if (Build.VERSION.SDK_INT < 31) return true;
@@ -276,6 +279,17 @@ public class MainActivity extends Activity {
 
     class Bridge {
         // الطابعة الحرارية: قايمة الأجهزة المتوصلة (Paired)
+        @JavascriptInterface
+        public void pickContact() {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI);
+                    startActivityForResult(i, CONTACT_REQ);
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "مش قادر يفتح جهات الاتصال", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
         @JavascriptInterface
         public String btList() {
             if (!btPerm()) {
@@ -486,6 +500,19 @@ public class MainActivity extends Activity {
             JSONArray a = new JSONArray();
             if (r != null) for (String x : r) a.put(x);
             js("window.onVoice&&onVoice(" + (r == null ? "null" : a.toString()) + ")");
+            return;
+        }
+        if (req == CONTACT_REQ) {
+            String nm = "", num = "";
+            if (res == RESULT_OK && data != null && data.getData() != null) {
+                try {
+                    Cursor c = getContentResolver().query(data.getData(),
+                        new String[]{ContactsContract.CommonDataKinds.Phone.NUMBER, ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME},
+                        null, null, null);
+                    if (c != null) { if (c.moveToFirst()) { num = c.getString(0); nm = c.getString(1); } c.close(); }
+                } catch (Exception e) {}
+            }
+            js("window.onContactPicked&&onContactPicked(" + JSONObject.quote(nm == null ? "" : nm) + "," + JSONObject.quote(num == null ? "" : num) + ")");
             return;
         }
         if (req == FILE_REQ && fileCb != null) {
